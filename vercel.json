@@ -1,0 +1,44 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.9.0"
+    }
+  },
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
+  ],
+  "env": {
+    "APP_NAME": "SakuKampus",
+    "APP_ENV": "production",
+    "APP_DEBUG": "false",
+    "APP_LOCALE": "id",
+    "APP_FALLBACK_LOCALE": "id",
+    "APP_TIMEZONE": "Asia/Jakarta",
+    "APP_CONFIG_CACHE": "/tmp/laravel/bootstrap/config.php",
+    "APP_EVENTS_CACHE": "/tmp/laravel/bootstrap/events.php",
+    "APP_PACKAGES_CACHE": "/tmp/laravel/bootstrap/packages.php",
+    "APP_ROUTES_CACHE": "/tmp/laravel/bootstrap/routes.php",
+    "APP_SERVICES_CACHE": "/tmp/laravel/bootstrap/services.php",
+    "VIEW_COMPILED_PATH": "/tmp/laravel/storage/framework/views",
+    "CACHE_STORE": "array",
+    "LOG_CHANNEL": "stderr",
+    "SESSION_DRIVER": "cookie",
+    "SESSION_SECURE_COOKIE": "true",
+    "DB_CONNECTION": "pgsql",
+    "DB_PORT": "6543",
+    "DB_DATABASE": "postgres",
+    "DB_SSLMODE": "require",
+    "DB_PGSQL_EMULATE_PREPARES": "true"
+  }
+}

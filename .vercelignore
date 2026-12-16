@@ -1,0 +1,10 @@
+/vendor
+/node_modules
+/.env
+/.env.*
+/database/database.sqlite
+/storage/*.key
+/storage/logs/*
+/Tampilan WEB
+/.phpunit.cache
+/tests

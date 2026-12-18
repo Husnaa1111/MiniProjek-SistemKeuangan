@@ -1,16 +1,22 @@
-<footer class="mt-14 border-t border-slate-200/80 bg-white/80">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-        <div class="flex items-center gap-2">
-            <x-brand-logo size="sm" />
-            <span class="font-semibold text-slate-700">SakuKampus</span>
-            <span>• Kelola Uang Saku Kuliah</span>
+<footer class="mt-10 border-t border-line">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 py-8 sm:flex-row sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+            <x-brand-logo variant="soft" size="sm" />
+            <div>
+                <p class="text-sm font-extrabold text-ink">Saku<span class="text-brand-ink">Kampus</span></p>
+                <p class="text-[11px] text-muted">Kelola Uang Saku Kuliah</p>
+            </div>
         </div>
-        <div class="flex flex-wrap items-center gap-4">
-            <a href="{{ route('home') }}" class="hover:text-slate-800">Beranda</a>
-            <a href="{{ route('dashboard') }}" class="hover:text-slate-800">Dashboard</a>
-            <a href="{{ route('transactions.index') }}" class="hover:text-slate-800">Riwayat</a>
-            <a href="{{ route('profile.edit') }}" class="hover:text-slate-800">Profil</a>
-            <span class="text-slate-400">Laravel • Supabase • Vercel</span>
-        </div>
+
+        <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-muted" aria-label="Tautan footer">
+            <a href="{{ route('home') }}" class="transition hover:text-brand-ink">Beranda</a>
+            <a href="{{ route('dashboard') }}" class="transition hover:text-brand-ink">Dashboard</a>
+            <a href="{{ route('transactions.index') }}" class="transition hover:text-brand-ink">Riwayat</a>
+            <a href="{{ route('profile.edit') }}" class="transition hover:text-brand-ink">Profil</a>
+        </nav>
+
+        <p class="text-center text-[11px] text-faint">
+            © {{ date('Y') }} SakuKampus • Laravel · Supabase · Vercel
+        </p>
     </div>
 </footer>

@@ -9,132 +9,130 @@
     $formAction = $isEdit ? route('transactions.update', $transaction) : route('transactions.store');
 @endphp
 
-<header class="border-b border-slate-200/80 bg-white">
+<header class="glass border-b border-line">
     <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-        <a href="{{ $backRoute }}"
-           class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"/>
-                <polyline points="12 19 5 12 12 5"/>
+        <a href="{{ $backRoute }}" class="btn btn-ghost text-sm">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
             </svg>
-            <span>{{ request()->query('from') === 'history' ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard' }}</span>
+            {{ request()->query('from') === 'history' ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard' }}
         </a>
 
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-            <x-brand-logo />
-            <span class="text-base font-bold tracking-tight text-slate-900">SakuKampus</span>
+            <x-brand-logo size="sm" />
+            <span class="text-sm font-extrabold tracking-tight text-ink">Saku<span class="text-brand-ink">Kampus</span></span>
         </a>
     </div>
 </header>
 
-<main class="mx-auto max-w-xl px-4 py-10 sm:py-12">
-    <div class="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
-        <div>
-            <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {{ $isEdit ? 'Edit Transaksi' : 'Catat Transaksi Baru' }}
-            </h1>
-            <p class="mt-1 text-sm text-slate-500">
-                Catat pemasukan atau pengeluaran agar sisa saldo tetap terpantau.
-            </p>
-        </div>
+<main id="main-content" class="mx-auto max-w-xl px-4 py-10 sm:py-14">
+    <div class="reveal mb-6">
+        <p class="eyebrow">{{ $isEdit ? 'Perbarui data' : 'Transaksi baru' }}</p>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            {{ $isEdit ? 'Edit Transaksi' : 'Catat Transaksi Baru' }}
+        </h1>
+        <p class="mt-2 text-sm text-muted">Catat pemasukan atau pengeluaran agar sisa saldo tetap terpantau.</p>
+    </div>
 
-        <form method="POST" action="{{ $formAction }}" class="mt-6 space-y-5 border-t border-slate-100 pt-6">
-            @csrf
-            @if ($isEdit)
-                @method('PUT')
-                @if (request()->query('from') === 'history')
-                    <input type="hidden" name="redirect_to" value="history">
-                @endif
+    <form method="POST" action="{{ $formAction }}" class="card reveal p-6 sm:p-8" style="animation-delay: 60ms">
+        @csrf
+        @if ($isEdit)
+            @method('PUT')
+            @if (request()->query('from') === 'history')
+                <input type="hidden" name="redirect_to" value="history">
             @endif
+        @endif
 
-            {{-- Jenis Transaksi Segmented Selector --}}
+        <div class="space-y-6">
+            {{-- Type selector --}}
             <div>
-                <span class="block text-sm font-semibold text-slate-800">Jenis Transaksi</span>
-                <div class="mt-2 grid grid-cols-2 gap-3">
-                    <label id="type-card-income"
-                           class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition">
+                <span class="mb-2 block text-sm font-bold text-ink">Jenis Transaksi</span>
+                <div class="grid grid-cols-2 gap-3">
+                    <label id="type-card-income" class="type-card flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold transition">
                         <input type="radio" name="type" value="income" class="sr-only" @checked($selectedType === 'income')>
-                        <span>↓</span>
-                        <span>Pemasukan</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                        Pemasukan
                     </label>
-
-                    <label id="type-card-expense"
-                           class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition">
+                    <label id="type-card-expense" class="type-card flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold transition">
                         <input type="radio" name="type" value="expense" class="sr-only" @checked($selectedType === 'expense')>
-                        <span>↑</span>
-                        <span>Pengeluaran</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                        Pengeluaran
                     </label>
                 </div>
                 @error('type')
-                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-semibold text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
-            {{-- Kategori + Quick Chips --}}
+            {{-- Category --}}
             <div>
-                <label for="category" class="block text-sm font-semibold text-slate-800">Kategori</label>
+                <label for="category" class="mb-1.5 block text-sm font-bold text-ink">Kategori</label>
                 <input id="category" name="category" type="text" required maxlength="80"
                        value="{{ old('category', $transaction->category) }}"
                        placeholder="Contoh: Kiriman Ortu, Makan Siang, Print Tugas"
-                       class="mt-1.5 block w-full rounded-xl border {{ $errors->has('category') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200 focus:border-[#086E4E] focus:ring-[#086E4E]/15' }} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-4 focus:outline-none">
+                       class="field @error('category') field-invalid @enderror">
                 @error('category')
-                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-semibold text-danger">{{ $message }}</p>
                 @enderror
-
-                <div id="category-chips" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+                <div class="mt-3 flex items-center gap-2">
+                    <span class="text-[11px] font-bold text-faint uppercase">Saran cepat</span>
+                    <div id="category-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
             </div>
 
-            {{-- Nominal & Tanggal --}}
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {{-- Amount & date --}}
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                    <label for="amount" class="block text-sm font-semibold text-slate-800">Nominal</label>
-                    <div class="mt-1.5 flex overflow-hidden rounded-xl border {{ $errors->has('amount') ? 'border-rose-400 focus-within:border-rose-500 focus-within:ring-rose-500/20' : 'border-slate-200 focus-within:border-[#086E4E] focus-within:ring-[#086E4E]/15' }} bg-white focus-within:ring-4">
-                        <span class="flex items-center border-r border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-600">Rp</span>
+                    <label for="amount" class="mb-1.5 block text-sm font-bold text-ink">Nominal</label>
+                    <div class="field-group @error('amount') field-invalid @enderror">
+                        <span class="field-prefix">Rp</span>
                         <input id="amount" name="amount" type="number" min="1" step="1" required
-                               value="{{ old('amount', $transaction->amount) }}"
-                               placeholder="50000"
-                               class="block w-full bg-white px-3 py-2.5 text-sm font-medium text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none">
+                               value="{{ old('amount', $transaction->amount) }}" placeholder="50000">
                     </div>
-                    <p id="amount-preview" class="mt-1 text-xs text-slate-400"></p>
+                    <p id="amount-preview" class="mt-1.5 text-xs font-semibold text-brand-ink"></p>
                     @error('amount')
-                        <p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>
+                        <p class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="transaction_date" class="block text-sm font-semibold text-slate-800">Tanggal</label>
+                    <label for="transaction_date" class="mb-1.5 block text-sm font-bold text-ink">Tanggal</label>
                     <input id="transaction_date" name="transaction_date" type="date" required
                            value="{{ old('transaction_date', $transaction->transaction_date?->format('Y-m-d') ?? now('Asia/Jakarta')->format('Y-m-d')) }}"
-                           class="mt-1.5 block w-full rounded-xl border {{ $errors->has('transaction_date') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200 focus:border-[#086E4E] focus:ring-[#086E4E]/15' }} bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:ring-4 focus:outline-none">
+                           class="field @error('transaction_date') field-invalid @enderror">
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <button type="button" data-date-preset="today" class="chip">Hari ini</button>
+                        <button type="button" data-date-preset="yesterday" class="chip">Kemarin</button>
+                        <button type="button" data-date-preset="month-start" class="chip">Awal bulan</button>
+                    </div>
                     @error('transaction_date')
-                        <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs font-semibold text-danger">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            {{-- Catatan --}}
+            {{-- Note --}}
             <div>
-                <label for="note" class="block text-sm font-semibold text-slate-800">Catatan</label>
+                <label for="note" class="mb-1.5 block text-sm font-bold text-ink">Catatan</label>
                 <textarea id="note" name="note" rows="3" maxlength="500"
                           placeholder="Tambahkan keterangan singkat transaksi (opsional)..."
-                          class="mt-1.5 block w-full rounded-xl border {{ $errors->has('note') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200 focus:border-[#086E4E] focus:ring-[#086E4E]/15' }} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-4 focus:outline-none">{{ old('note', $transaction->note) }}</textarea>
+                          class="field @error('note') field-invalid @enderror">{{ old('note', $transaction->note) }}</textarea>
                 @error('note')
-                    <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-semibold text-danger">{{ $message }}</p>
                 @enderror
             </div>
+        </div>
 
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <a href="{{ $backRoute }}"
-                   class="rounded-xl border border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
-                    Batal
-                </a>
-                <button type="submit"
-                        class="rounded-xl bg-[#086E4E] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#06593F] focus:ring-4 focus:ring-[#086E4E]/20 focus:outline-none">
-                    {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi' }}
-                </button>
-            </div>
-        </form>
-    </div>
+        <div class="mt-7 flex items-center justify-end gap-3 border-t border-line pt-6">
+            <a href="{{ $backRoute }}" class="btn btn-secondary">Batal</a>
+            <button type="submit" class="btn btn-primary">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                </svg>
+                {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi' }}
+            </button>
+        </div>
+    </form>
 </main>
 @endsection
 
@@ -142,55 +140,59 @@
 <script>
     (() => {
         const presets = @json($categoryPresets);
-        const radios = document.querySelectorAll('input[name="type"]');
         const incomeCard = document.getElementById('type-card-income');
         const expenseCard = document.getElementById('type-card-expense');
         const chipsBox = document.getElementById('category-chips');
         const categoryInput = document.getElementById('category');
         const amountInput = document.getElementById('amount');
         const amountPreview = document.getElementById('amount-preview');
-
-        const activeIncome = 'border-[#086E4E] bg-[#ECFDF5] text-[#047857]';
-        const activeExpense = 'border-[#BE123C] bg-[#FFF1F2] text-[#BE123C]';
-        const inactive = 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+        const dateInput = document.getElementById('transaction_date');
 
         const renderTypeUI = (type) => {
-            incomeCard.className = `flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${type === 'income' ? activeIncome : inactive}`;
-            expenseCard.className = `flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${type === 'expense' ? activeExpense : inactive}`;
+            const apply = (card, active, activeClass) => {
+                card.className = `type-card flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold transition ${active ? activeClass : 'border-line bg-surface text-muted hover:border-brand hover:text-ink'}`;
+            };
+            apply(incomeCard, type === 'income', 'border-success bg-success-soft text-success');
+            apply(expenseCard, type === 'expense', 'border-danger bg-danger-soft text-danger');
 
-            const list = presets[type] || [];
-            chipsBox.innerHTML = '';
-            list.forEach((label) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = label;
-                btn.className = 'rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-[#086E4E] hover:bg-[#ECFDF5] hover:text-[#047857]';
-                btn.addEventListener('click', () => {
+            chipsBox.replaceChildren();
+            (presets[type] || []).forEach((label) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'chip';
+                button.textContent = label;
+                button.addEventListener('click', () => {
                     categoryInput.value = label;
                     categoryInput.focus();
                 });
-                chipsBox.appendChild(btn);
+                chipsBox.appendChild(button);
             });
         };
 
-        const updateAmountPreview = () => {
-            const val = parseInt(amountInput.value || '0', 10);
-            if (!val || val <= 0) {
-                amountPreview.textContent = '';
-                return;
-            }
-            amountPreview.textContent = 'Terbaca: Rp ' + val.toLocaleString('id-ID');
+        const renderAmount = () => {
+            const value = Number.parseInt(amountInput.value || '0', 10);
+            amountPreview.textContent = value > 0 ? `Terbaca: Rp ${value.toLocaleString('id-ID')}` : '';
         };
 
-        radios.forEach((radio) => {
-            radio.addEventListener('change', (e) => renderTypeUI(e.target.value));
+        document.querySelectorAll('input[name="type"]').forEach((radio) => {
+            radio.addEventListener('change', (event) => renderTypeUI(event.target.value));
         });
 
-        amountInput?.addEventListener('input', updateAmountPreview);
+        amountInput.addEventListener('input', renderAmount);
 
-        const checked = document.querySelector('input[name="type"]:checked');
-        renderTypeUI(checked ? checked.value : 'income');
-        updateAmountPreview();
+        document.querySelectorAll('[data-date-preset]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const today = new Date();
+                const offset = { today: 0, yesterday: 1, 'month-start': today.getDate() - 1 }[button.dataset.datePreset] ?? 0;
+                const selected = new Date(today);
+                selected.setDate(today.getDate() - offset);
+                const localDate = new Date(selected.getTime() - selected.getTimezoneOffset() * 60000);
+                dateInput.value = localDate.toISOString().slice(0, 10);
+            });
+        });
+
+        renderTypeUI(document.querySelector('input[name="type"]:checked')?.value || 'income');
+        renderAmount();
     })();
 </script>
 @endpush

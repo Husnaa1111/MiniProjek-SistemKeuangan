@@ -147,6 +147,91 @@ class TransactionSummaryService
         });
     }
 
+    /**
+     * Turn the computed summary into short, human-readable insights for the dashboard.
+     *
+     * @param  array<string, mixed>  $summary
+     * @return array<int, array{label: string, text: string, tone: string}>
+     */
+    public function buildInsights(array $summary): array
+    {
+        if ($summary['incomeCount'] === 0 && $summary['expenseCount'] === 0) {
+            return [[
+                'label' => 'Mulai dari sini',
+                'text' => 'Catat pemasukan atau pengeluaran pertama untuk membuka analisis keuanganmu.',
+                'tone' => 'neutral',
+            ]];
+        }
+
+        $insights = [];
+
+        if ($summary['totalIncome'] > 0) {
+            $savingRate = (int) round(($summary['balance'] / $summary['totalIncome']) * 100);
+
+            if ($savingRate >= 30) {
+                $insights[] = [
+                    'label' => 'Tingkat tabungan sehat',
+                    'text' => "Kamu menyisakan {$savingRate}% pemasukan bulan ini. Pertahankan ritme ini!",
+                    'tone' => 'success',
+                ];
+            } elseif ($savingRate >= 0) {
+                $insights[] = [
+                    'label' => 'Tabungan masih tipis',
+                    'text' => "Sisa pemasukan bulan ini hanya {$savingRate}%. Coba tunda belanja non-esensial.",
+                    'tone' => 'warning',
+                ];
+            } else {
+                $insights[] = [
+                    'label' => 'Pengeluaran melebihi pemasukan',
+                    'text' => 'Prioritaskan pemasukan baru atau kurangi pengeluaran sampai saldo kembali positif.',
+                    'tone' => 'danger',
+                ];
+            }
+        }
+
+        $categories = $summary['expenseCategories'];
+        if (count($categories) > 0) {
+            $topCategory = $categories[0];
+            $insights[] = [
+                'label' => 'Kategori terbesar',
+                'text' => "{$topCategory['category']} menyumbang {$topCategory['percentage']}% dari total pengeluaran bulan ini.",
+                'tone' => 'info',
+            ];
+        }
+
+        if ($summary['monthlyBudget'] !== null) {
+            $budgetUsed = (int) $summary['budgetUsedPercent'];
+
+            if ($budgetUsed >= 100) {
+                $insights[] = [
+                    'label' => 'Target anggaran terlampaui',
+                    'text' => 'Pengeluaran bulan ini sudah melewati batas yang kamu tetapkan.',
+                    'tone' => 'danger',
+                ];
+            } elseif ($budgetUsed >= 80) {
+                $insights[] = [
+                    'label' => 'Mendekati batas anggaran',
+                    'text' => "{$budgetUsed}% kuota bulanan terpakai. Sisihkan sisa hari untuk kebutuhan pokok.",
+                    'tone' => 'warning',
+                ];
+            } else {
+                $insights[] = [
+                    'label' => 'Anggaran masih terkendali',
+                    'text' => "Baru {$budgetUsed}% dari target pengeluaran bulan ini yang terpakai.",
+                    'tone' => 'success',
+                ];
+            }
+        } elseif ($summary['isCurrentMonth'] && $summary['dailySafeAllowance'] > 0) {
+            $insights[] = [
+                'label' => 'Batas aman harian',
+                'text' => 'Atur target anggaran di halaman profil untuk mendapat peringatan dini sebelum kuota habis.',
+                'tone' => 'neutral',
+            ];
+        }
+
+        return array_slice($insights, 0, 3);
+    }
+
     private function calculateDaysRemaining(Carbon $targetMonth, Carbon $now): int
     {
         if ($targetMonth->isSameMonth($now)) {

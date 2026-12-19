@@ -19,6 +19,7 @@ class DashboardController extends Controller
         [$year, $month] = $this->resolveSelectedMonth((string) $request->query('month', ''));
 
         $summary = $this->summaryService->getMonthlySummary($user, $year, $month);
+        $insights = $this->summaryService->buildInsights($summary);
         $monthlyTrend = $this->summaryService->getMonthlyTrend($user, $year, $month);
         $availableMonths = $this->summaryService->getAvailableMonths($user);
 
@@ -32,6 +33,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'user' => $user,
             'summary' => $summary,
+            'insights' => $insights,
             'monthlyTrend' => $monthlyTrend,
             'availableMonths' => $availableMonths,
             'recentTransactions' => $recentTransactions,
